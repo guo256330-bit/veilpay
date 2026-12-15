@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeilPay — Private payments on BNB Chain, explained</title>
+<meta name="description" content="A hands-on demo of shielded payments on BNB Chain, built for the AnomaPay track of the BNB Chain Privacy Hackathon. Learn what stays private — and what doesn't — by doing it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f0b90b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%230d1117'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<noscript><p style="padding:16px;text-align:center">VeilPay needs JavaScript — the whole demo runs in your browser.</p></noscript>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◐</span>
+      <div>
+        <strong>VeilPay</strong>
+        <span class="tagline">Private payments on BNB Chain, explained by doing</span>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">AnomaPay track · BNB Chain Privacy Hackathon</span>
+      <span class="badge badge-sim">SIMULATION — no real funds</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Your salary, your gifts, your rent —<br>none of the internet's business.</h1>
+    <p class="lede">On a public blockchain, anyone who knows your address can see your balance, your
+    payments and who you pay. <strong>AnomaPay</strong> fixes that with a <em>shielded pool</em>:
+    you move tokens into the pool, and transfers inside it hide the sender, the amount and the
+    receiver. This demo lets you run the whole flow yourself — with play money, in your browser.</p>
+    <p class="sim-note">⚠️ <strong>Demo simulation.</strong> Nothing here touches a real chain, moves real
+    tokens, or asks for a wallet or private key. The privacy model it teaches is real and follows
+    <a href="https://docs.anoma.net/anoma-pay-introduction" target="_blank" rel="noopener">AnomaPay's documentation</a>.
+    A live BNB Smart Chain testnet status check is shown below where the network is reachable.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#demo">▶ Try the shielded payment flow</a>
+      <a class="btn" href="#learn">What stays private?</a>
+    </div>
+  </section>
+
+  <!-- ============ PERSONAS ============ -->
+  <section class="card" id="demo">
+    <h2>1 · Pick who you are</h2>
+    <p class="muted">Two demo people, each with a public wallet and a shielded balance. Switch any time —
+    the other person's view of the chain is exactly what a stranger would see.</p>
+    <div class="personas" id="personas"></div>
+    <div class="balances">
+      <div class="bal"><span class="bal-label">Public USDC <span class="hint">(visible to everyone)</span></span><strong id="bal-public">—</strong></div>
+      <div class="bal"><span class="bal-label">Shielded USDC <span class="hint">(visible only to you)</span></span><strong id="bal-shielded">—</strong></div>
+      <div class="bal"><span class="bal-label">Shielded pool total <span class="hint">(public, but not who owns what)</span></span><strong id="bal-pool">—</strong></div>
+    </div>
+    <p class="muted small">Demo wallets are generated in your browser and reset any time with the button below.
+    <button class="linklike" id="reset-demo">Reset demo</button></p>
+  </section>
+
+  <!-- ============ FLOW ============ -->
+  <section class="card">
+    <h2>2 · The shielded payment flow</h2>
+    <p class="muted">AnomaPay has three operations — <strong>Mint</strong> (deposit into the pool),
+    <strong>Transfer</strong> (private, inside the pool) and <strong>Burn</strong> (withdraw back out).
+    Do them in order and watch the explorer panel to see what leaks at each step.</p>
+
+    <div class="steps">
+      <!-- SHIELD -->
+      <div class="step" id="step-shield">
+        <div class="step-num">1</div>
+        <h3>Shield <span class="op">Mint · public → shielded</span></h3>
+        <p>Move USDC from your public wallet into the shielded pool. The deposit itself is visible —
+        your address and the amount going in can be seen — but once inside, the money is no longer
+        tied to you.</p>
+        <label>Amount (USDC)
+          <input type="number" id="shield-amount" min="1" step="1" value="100" inputmode="decimal">
+        </label>
+        <button class="btn btn-primary" id="btn-shield">Shield USDC</button>
+        <p class="step-msg" id="shield-msg" role="status"></p>
+      </div>
+
+      <!-- SEND -->
+      <div class="step" id="step-send">
+        <div class="step-num">2</div>
+        <h3>Send privately <span class="op">Transfer · shielded → shielded</span></h3>
+        <p>Pay the other demo person from inside the pool. A zero-knowledge proof authorises the
+        move — the chain checks it is valid without learning who paid whom, or how much.</p>
+        <label>Recipient
+          <select id="send-recipient"></select>
+        </label>
+        <label>Amount (USDC)
+          <input type="number" id="send-amount" min="1" step="1" value="25" inputmode="decimal">
+        </label>
+        <label>Note <span class="hint">(only sender &amp; receiver see this)</span>
+          <input type="text" id="send-note" maxlength="60" placeholder="e.g. rent — thanks!">
+        </label>
+        <button class="btn btn-primary" id="btn-send">Send privately</button>
+        <p class="step-msg" id="send-msg" role="status"></p>
+      </div>
+
+      <!-- UNSHIELD -->
+      <div class="step" id="step-unshield">
+        <div class="step-num">3</div>
+        <h3>Unshield <span class="op">Burn · shielded → public</span></h3>
+        <p>Withdraw shielded USDC back to a public address. The withdrawal address and amount are
+        visible again — privacy ends at the pool's edge, which is exactly why the middle step matters.</p>
+        <label>Amount (USDC)
+          <input type="number" id="unshield-amount" min="1" step="1" value="25" inputmode="decimal">
+        </label>
+        <button class="btn btn-primary" id="btn-unshield">Unshield to my public wallet</button>
+        <p class="step-msg" id="unshield-msg" role="status"></p>
+      </div>
+    </div>
+
+    <div class="progress" id="proof-progress" hidden>
+      <div class="progress-label" id="proof-label">Generating zero-knowledge proof…</div>
+      <div class="progress-bar"><div class="progress-fill" id="proof-fill"></div></div>
+      <p class="muted small">In the real AnomaPay network, proof generation takes roughly 20 seconds per
+      resource pair (see <a href="https://docs.anoma.net/transfers" target="_blank" rel="noopener">docs.anoma.net/transfers</a>).
+      Here it is simulated in a few seconds — the cryptography is not real, the wait is the honest part.</p>
+    </div>
+  </section>
+
+  <!-- ============ PAYMENT LINK ============ -->
+  <section class="card">
+    <h2>3 · Shielded payment link <span class="pill">like AnomaPay's Shielded Red Envelopes</span></h2>
+    <p class="muted">Create a payment someone can claim without you ever learning their address — and
+    without them learning yours. The link carries a claim code; whoever opens it claims the shielded
+    funds. (Inspired by AnomaPay's Shielded Red Envelopes on BNB Chain; here the link and the claim
+    both live in this demo, in your browser.)</p>
+    <div class="link-grid">
+      <div>
+        <label>Amount (USDC)
+          <input type="number" id="link-amount" min="1" step="1" value="10" inputmode="decimal">
+        </label>
+        <label>Message
+          <input type="text" id="link-message" maxlength="60" placeholder="Happy birthday 🎁">
+        </label>
+        <button class="btn btn-primary" id="btn-create-link">Create shielded payment link</button>
+        <p class="step-msg" id="link-msg" role="status"></p>
+      </div>
+      <div id="link-output" hidden>
+        <label>Your link <span class="hint">(share it — in this demo, open it in this browser)</span></label>
+        <div class="link-box">
+          <code id="link-url"></code>
+          <button class="btn btn-small" id="btn-copy-link">Copy</button>
+        </div>
+        <p class="muted small" id="link-status"></p>
+      </div>
+    </div>
+    <div id="claim-box" hidden>
+      <h3>🎁 You opened a shielded payment link</h3>
+      <p id="claim-text"></p>
+      <button class="btn btn-primary" id="btn-claim">Claim privately</button>
+      <p class="step-msg" id="claim-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ EXPLORER ============ -->
+  <section class="card">
+    <h2>4 · What the public sees <span class="pill">the block explorer view</span></h2>
+    <p class="muted">Every action above is written here the way a block explorer (or a nosy stranger)
+    would record it. <span class="tag-vis">VISIBLE</span> fields anyone can read.
+    <span class="tag-hid">HIDDEN</span> fields are concealed by the shielded pool.</p>
+    <div class="compare">
+      <button class="btn btn-small" id="btn-public-demo">Compare: send 25 USDC publicly instead</button>
+      <span class="muted small">Watch what leaks when the same payment skips the pool.</span>
+      <p class="step-msg" id="public-msg" role="status"></p>
+    </div>
+    <ol class="explorer" id="explorer-log">
+      <li class="explorer-empty">No transactions yet — shield some USDC to see the first entry.</li>
+    </ol>
+    <p class="muted small">Privacy model per
+      <a href="https://docs.anoma.net/anoma-pay-privacy-guarantees" target="_blank" rel="noopener">AnomaPay's Privacy Guarantees</a>:
+      shielded transfers hide sender, amount and receiver; deposits and withdrawals reveal the
+      address interacting with the pool. The proving service that builds the proof sees the witness
+      data for that transaction — it cannot steal funds, but it is not blind either. This demo labels
+      that honestly below.</p>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section class="card" id="learn">
+    <h2>What stays private — and what doesn't</h2>
+    <table class="truth">
+      <thead><tr><th>Fact</th><th>Public payment</th><th>Shielded (AnomaPay)</th></tr></thead>
+      <tbody>
+        <tr><td>Who sent it</td><td><span class="tag-vis">VISIBLE</span></td><td><span class="tag-hid">HIDDEN</span> — the chain sees the Protocol Adapter, not you</td></tr>
+        <tr><td>Who received it</td><td><span class="tag-vis">VISIBLE</span></td><td><span class="tag-hid">HIDDEN</span> — known only to the sender</td></tr>
+        <tr><td>How much</td><td><span class="tag-vis">VISIBLE</span></td><td><span class="tag-hid">HIDDEN</span> — encrypted in the Resource Machine state</td></tr>
+        <tr><td>Your balance</td><td><span class="tag-vis">VISIBLE</span></td><td><span class="tag-hid">HIDDEN</span> — only the pool total is public</td></tr>
+        <tr><td>Deposit into the pool</td><td>—</td><td><span class="tag-vis">VISIBLE</span> — your address + amount going in</td></tr>
+        <tr><td>Withdrawal from the pool</td><td>—</td><td><span class="tag-vis">VISIBLE</span> — the address + amount coming out</td></tr>
+        <tr><td>Proof-generation service</td><td>—</td><td><span class="tag-part">PARTIAL</span> — sees witness data for that tx; cannot move funds</td></tr>
+      </tbody>
+    </table>
+    <h3>How it works, in one paragraph</h3>
+    <p>AnomaPay is a privacy-preserving payments network built on the Anoma Resource Machine. Your
+    tokens are deposited into a <strong>shielded pool</strong> controlled by the Anoma Protocol
+    Adapter smart contract (deployed on BNB Smart Chain, Ethereum, Arbitrum, Monad and Stable).
+    Inside the pool, transfers are authorised by zero-knowledge proofs instead of by revealing who
+    is paying whom. You don't need to bridge to a separate privacy chain, and gas can be paid in the
+    token you're spending. The pool's <em>total</em> balance is public — who owns what inside it is
+    not. Supported tokens include USDC, USDT, ETH, WBTC and others.</p>
+    <h3>Why this matters</h3>
+    <ul>
+      <li><strong>Payroll:</strong> a salary payment shouldn't publish your income to the internet.</li>
+      <li><strong>Gifts:</strong> a red envelope shouldn't tell the world who you gifted, or how much.</li>
+      <li><strong>Everyday payments:</strong> your coffee, rent and donations are nobody's dataset.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul class="sources">
+      <li><a href="https://docs.anoma.net/anoma-pay-introduction" target="_blank" rel="noopener">AnomaPay introduction — docs.anoma.net</a></li>
+      <li><a href="https://docs.anoma.net/anoma-pay-privacy-guarantees" target="_blank" rel="noopener">Privacy guarantees — docs.anoma.net</a></li>
+      <li><a href="https://docs.anoma.net/transfers" target="_blank" rel="noopener">Transfers (Mint / Transfer / Burn) — docs.anoma.net</a></li>
+      <li><a href="https://anomapay.app/" target="_blank" rel="noopener">The live AnomaPay app — anomapay.app</a></li>
+      <li><a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" target="_blank" rel="noopener">BNB Chain Privacy Hackathon — HackQuest</a></li>
+      <li><a href="https://www.bnbchain.org/en/blog/introducing-the-bnb-chain-privacy-hackathon-with-65-000-in-base-prizes" target="_blank" rel="noopener">Hackathon announcement — BNB Chain blog</a></li>
+    </ul>
+  </section>
+
+  <!-- ============ NETWORK ============ -->
+  <section class="card">
+    <h2>Live network check <span class="pill">BNB Smart Chain testnet</span></h2>
+    <p class="muted">The demo itself runs fully offline, but it can ask the real BNB Smart Chain testnet
+    for its latest block — no wallet, no funds, a read-only public RPC call.</p>
+    <p><button class="btn btn-small" id="btn-netcheck">Check testnet status</button>
+    <span id="net-status" role="status">Not checked yet.</span></p>
+  </section>
+
+  <footer class="footer">
+    <p><strong>VeilPay</strong> — built for the AnomaPay track, BNB Chain Privacy Hackathon (Dec 15, 2026 – Jan 15, 2027).
+    A teaching demo and simulation: it models AnomaPay's documented privacy behaviour, it does not
+    connect to AnomaPay, hold real funds, or generate real zero-knowledge proofs. No wallet, no
+    private keys, no real money — ever.</p>
+    <p class="muted small">Built by Kaiquan Chang (solo, AI-assisted) · MIT licensed · <a href="https://github.com/guo256330-bit" target="_blank" rel="noopener">github.com/guo256330-bit</a></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
