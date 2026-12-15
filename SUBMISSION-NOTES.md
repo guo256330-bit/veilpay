@@ -1,13 +1,21 @@
 # Submission notes — VeilPay (AnomaPay track, BNB Chain Privacy Hackathon)
 
-**Status (2026-12-15): working draft built and browser-tested. NOT yet submitted.
-Nothing here has been registered, posted, or uploaded anywhere.**
+**Status (2026-12-15): working entry built, browser-tested 29/29, repo public and
+app deployed. NOT yet submitted to HackQuest. Nothing has been registered,
+posted, or uploaded to HackQuest or X.**
+
+- **Codebase:** <https://github.com/guo256330-bit/veilpay> (public, main branch
+  commit `c8e8d5847aae972fcce00b095813e5cd5486261b`)
+- **App website:** <https://guo256330-bit.github.io/veilpay/> (GitHub Pages,
+  `gh-pages` branch, status "built", verified HTTP 200 + assets serving)
 
 ## What exists now
 
-- Working demo app in `app/` (static HTML/CSS/JS, no dependencies). Tested end to end
-  in headless Chromium: shield → private send → unshield → public comparison →
-  shielded payment link create/claim → validation. See README.md "Testing".
+- Working demo app in `app/` (static HTML/CSS/JS, no dependencies). Re-tested end
+  to end in headless Chromium on 2026-12-15 after fixes: **29/29 checks passed**
+  (shield → private send → persona switch → unshield → public comparison →
+  payment-link create / self-claim blocked / claim as Maya → validation). See
+  README.md "Testing". Screenshots in `screenshots/`.
 - `README.md` with the concept, the privacy model with sources, run instructions,
   and honest limitations.
 
@@ -31,25 +39,45 @@ Nothing here has been registered, posted, or uploaded anywhere.**
 
 | # | Item | Owner | Notes |
 |---|------|-------|-------|
-| 1 | **GitHub repo** (public) with this code | Maren (can do) | Create `guo256330-bit/veilpay` (or similar), push `app/`, `README.md`, `SUBMISSION-NOTES.md`, MIT LICENSE. |
-| 2 | **App website** (deployed, public URL) | Maren (can do) | Deploy `app/` to GitHub Pages / Netlify / Vercel — static only, no backend needed. |
+| 1 | **GitHub repo** (public) with this code | ✅ DONE 2026-12-15 | <https://github.com/guo256330-bit/veilpay> — `app/`, `README.md`, `SUBMISSION-NOTES.md`, `LICENSE`, `screenshots/`. Main commit `c8e8d5847aae972fcce00b095813e5cd5486261b`. |
+| 2 | **App website** (deployed, public URL) | ✅ DONE 2026-12-15 | <https://guo256330-bit.github.io/veilpay/> — GitHub Pages from `gh-pages` branch (commit `2797bd69d828be912a003f1a0adb9e50f918b1c8`), status "built", verified live. |
 | 3 | **HackQuest registration** + track selection | **kai** (account) | Register at the HackQuest page above, pick the AnomaPay track. Needs kai's HackQuest account; do not create accounts for kai. |
 | 4 | **X post introducing the product** | **kai** (needs his X account) | Draft the post text now; kai posts it from his own X account. No X account was created by the agent. |
-| 5 | **Video pitch** | Maren can record the screen; kai decides | Screen-record the 60-second demo flow (see README), add a short voiceover or captions. ~1–3 min. No AI-video shortcut claimed — it is a real recording of the real demo. |
+| 5 | **Video pitch** | Maren can record the screen; kai decides | Screen-record the 60–90s demo flow in the outline below against the live URL. Real recording of the real demo, narrated or captioned. No AI-video shortcut claimed. **No rule found stating the pitch must show a human on camera** — the BNB blog and HackQuest page only say "a video pitch" is required; the outline below works as a narrated screen recording, and kai can add a face intro if he wants. |
 | 6 | Submit the four links on HackQuest | kai (final click) | Deadline **Jan 15, 2027 23:59 UTC** (Jan 16, 07:59 Beijing). |
 
 ## Optional upgrades before submission (nice, not required)
 
-- **Real AnomaPay integration:** wire the demo to the live AnomaPay SDK
-  (`@anomaorg/anoma-app-sdk`, Mint/Transfer/Burn via `TransferBuilder` + proving
-  backend) on BSC testnet, so at least the Shield step is a real shielded deposit.
-  Needs BSC testnet faucet funds (tBNB); if the faucet needs human verification,
-  that step needs kai. Keep the simulation as a fallback mode.
-- **Deploy first, then record the video** against the live URL (judges click the link).
-- **X post draft** (for kai to post): "Your salary shouldn't be public. VeilPay is a
-  3-minute interactive demo of shielded payments on BNB Chain — shield, send privately,
-  and see exactly what the chain can (and can't) see. Built for the AnomaPay track of
-  the @BNBCHAIN Privacy Hackathon. [link] #BNBChain #AnomaPay" — adapt freely.
+- **Real AnomaPay integration:** NOT done — blocked, not just deferred. Two
+  blockers: (1) the sandbox cannot reach the BSC testnet RPC at all (outbound
+  POST to the testnet seed is policy-blocked; the app's own live check fails
+  the same way), so no testnet deployment or faucet use is possible from here;
+  (2) the AnomaPay SDK's proving backend/indexer needs credentials from Heliax
+  ("contact Heliax for credentials" in the docs), which is a human step. The
+  simulation remains the entry; it is honest about that everywhere.
+- **Deploy first, then record the video** against the live URL (judges click the link). ✅ Deployed — record against <https://guo256330-bit.github.io/veilpay/>.
+- **X post draft** (for kai to post, with the live link):
+
+> Your salary shouldn't be public. 🔒
+>
+> VeilPay is a 3-minute interactive demo of shielded payments on BNB Chain — shield, send privately, and see exactly what the chain can (and can't) see.
+>
+> Built for the AnomaPay track of the @BNBCHAIN Privacy Hackathon.
+> 👉 https://guo256330-bit.github.io/veilpay/
+>
+> #BNBChain #AnomaPay #Privacy
+
+## Video pitch outline (60–90 seconds, screen recording of the live site)
+
+Record against <https://guo256330-bit.github.io/veilpay/> — no AI video, no
+face on camera needed unless the judges want it; the pitch is a narrated
+screen recording. Script:
+1. (0–10s) Hook: "On a public chain, anyone can see your salary. Watch what a shielded payment hides." Show the hero.
+2. (10–30s) Click **Shield USDC** (100) — point at the explorer: deposit is VISIBLE, owner inside the pool HIDDEN.
+3. (30–50s) Click **Send privately** (25 to Maya) — explorer shows sender, receiver and amount all HIDDEN. Switch to Maya: her shielded balance rose, with no public link.
+4. (50–65s) Click **Compare: send publicly** — same 25 USDC, everything leaks. "That's the difference."
+5. (65–80s) Create a shielded payment link, switch to Maya, claim it. Close on the Learn table: what stays private, what doesn't — "privacy ends at the pool's edge, and VeilPay shows you exactly where."
+6. End card: VeilPay · AnomaPay track · BNB Chain Privacy Hackathon · link on screen.
 
 ## What kai would need to do personally
 

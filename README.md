@@ -4,6 +4,9 @@
 (Dec 15, 2026 – Jan 15, 2027) · **Prize pool (track):** $10,000
 **Author:** Kaiquan Chang (solo, AI-assisted) · **License:** MIT
 
+**Live demo:** <https://guo256330-bit.github.io/veilpay/> ·
+**Code:** <https://github.com/guo256330-bit/veilpay>
+
 ## What it is
 
 VeilPay is a hands-on web demo that teaches a non-technical person how shielded
